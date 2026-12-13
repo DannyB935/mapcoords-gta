@@ -38,10 +38,17 @@ Aplicación web interactiva para crear, filtrar y compartir puntos de interés s
 
 ## 🗺️ Cómo cambiar la imagen del mapa en el futuro
 
-1. Coloca tu nueva imagen (`.jpg`, `.png` o `.webp`) dentro de la carpeta `public/maps/`.
-2. Abre [`src/config/mapConfig.js`](./src/config/mapConfig.js) y actualiza las 3 constantes al inicio del archivo con las dimensiones en píxeles de tu nueva imagen:
-   ```js
-   export const MAP_IMAGE_WIDTH = 5944
-   export const MAP_IMAGE_HEIGHT = 8075
-   export const MAP_IMAGE_URL = '/maps/5map.jpg'
+El mapa utiliza **tiles (mosaicos WebP de 256×256 px)** para cargar en menos de 1 segundo y mantener 60 FPS en celulares Android e iOS.
+
+1. Coloca tu nueva imagen (`.jpg`, `.png` o `.webp`) dentro de la carpeta local `map-source/` (esta carpeta está en `.gitignore` para no subir archivos gigantes a GitHub/Vercel).
+2. Ejecuta el generador de tiles pasando la ruta de tu imagen:
+   ```bash
+   npm run generate-tiles map-source/tu-nuevo-mapa.jpg
    ```
+3. Abre [`src/config/mapConfig.js`](./src/config/mapConfig.js) y actualiza las 3 constantes al inicio del archivo con los valores que imprimió el script:
+   ```js
+   export const MAP_IMAGE_WIDTH = 5775
+   export const MAP_IMAGE_HEIGHT = 7900
+   export const MAP_MAX_NATIVE_ZOOM = 5
+   ```
+4. Haz `git push` y Vercel actualizará el mapa automáticamente.

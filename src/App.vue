@@ -36,7 +36,6 @@ const PIN_SVG_PATHS = {
 // Estado del mapa y UI
 const mapContainer = ref(null)
 let mapInstance = null
-let currentImageOverlay = null
 const leafletMarkers = new Map()
 
 const isSidebarOpen = ref(typeof window !== 'undefined' ? window.innerWidth >= 640 : true)
@@ -250,7 +249,7 @@ function syncMarkersOnMap() {
       activeMarker.value = point
       mapInstance.flyTo(
         [point.lat, point.lng],
-        Math.max(mapInstance.getZoom(), MAP_CONFIG.focusZoom ?? -1),
+        Math.max(mapInstance.getZoom(), MAP_CONFIG.focusZoom ?? 4),
         {
           duration: 0.45,
         }
@@ -285,7 +284,7 @@ function flyToMarker(point) {
   }
   mapInstance.flyTo(
     [point.lat, point.lng],
-    Math.max(mapInstance.getZoom(), MAP_CONFIG.focusZoom ?? -1),
+    Math.max(mapInstance.getZoom(), MAP_CONFIG.focusZoom ?? 4),
     { duration: 0.55 }
   )
 }
@@ -329,16 +328,38 @@ watch([selectedCategories, selectedOwner, hideCompleted, searchQuery], () => {
 })
 
 onMounted(() => {
+  // CRS.Simple adaptado a tiles manteniendo exactamente las mismas coordenadas [0..height, 0..width]
+  const tileScaleFactor = Math.pow(2, MAP_CONFIG.maxNativeZoom)
+  const MapCRS = L.extend({}, L.CRS.Simple, {
+    transformation: new L.Transformation(
+      1 / tileScaleFactor,
+      0,
+      -1 / tileScaleFactor,
+      MAP_CONFIG.height / tileScaleFactor
+    ),
+  })
+
   mapInstance = L.map(mapContainer.value, {
-    crs: L.CRS.Simple,
+    crs: MapCRS,
     minZoom: MAP_CONFIG.minZoom,
     maxZoom: MAP_CONFIG.maxZoom,
     zoomControl: false,
     attributionControl: false,
     zoomSnap: 0.25,
+    preferCanvas: true,
   })
 
-  currentImageOverlay = L.imageOverlay(MAP_CONFIG.imageUrl, MAP_CONFIG.bounds).addTo(mapInstance)
+  L.tileLayer(MAP_CONFIG.tilesUrl, {
+    tileSize: MAP_CONFIG.tileSize,
+    minZoom: MAP_CONFIG.minZoom,
+    maxNativeZoom: MAP_CONFIG.maxNativeZoom,
+    maxZoom: MAP_CONFIG.maxZoom,
+    bounds: MAP_CONFIG.bounds,
+    noWrap: true,
+    keepBuffer: 2,
+    updateWhenZooming: false,
+  }).addTo(mapInstance)
+
   mapInstance.fitBounds(MAP_CONFIG.bounds)
 
   mapInstance.on('mousemove', (e) => {

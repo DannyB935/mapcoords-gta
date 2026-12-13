@@ -1,27 +1,32 @@
 // ============================================================================
-// CONSTANTES DE DIMENSIONES DE LA IMAGEN DEL MAPA
-// Si agregas o cambias la imagen del mapa en el futuro, solo modifica
-// `MAP_IMAGE_WIDTH`, `MAP_IMAGE_HEIGHT` y `MAP_IMAGE_URL`.
+// CONSTANTES DE DIMENSIONES Y TILES DEL MAPA
+// Si cambias la imagen del mapa en el futuro:
+// 1. Coloca la imagen nueva en `map-source/`
+// 2. Ejecuta: npm run generate-tiles map-source/tu-nuevo-mapa.jpg
+// 3. Actualiza las 3 constantes de abajo con los valores que imprima el script.
 // ============================================================================
 export const MAP_IMAGE_WIDTH = 5775
 export const MAP_IMAGE_HEIGHT = 7900
-export const MAP_IMAGE_URL = '/maps/leonida.jpg'
+export const MAP_MAX_NATIVE_ZOOM = 5
+export const MAP_TILE_SIZE = 256
+export const MAP_TILES_URL = '/maps/tiles/{z}/{x}/{y}.webp'
 
 export const MAP_CONFIG = {
   name: 'Leonida',
   subtitle: 'Mapa personal GTA 6',
   width: MAP_IMAGE_WIDTH,
   height: MAP_IMAGE_HEIGHT,
+  tileSize: MAP_TILE_SIZE,
+  maxNativeZoom: MAP_MAX_NATIVE_ZOOM,
   // En Leaflet CRS.Simple los límites se definen como [[0, 0], [ALTO, ANCHO]]
   bounds: [
     [0, 0],
     [MAP_IMAGE_HEIGHT, MAP_IMAGE_WIDTH],
   ],
-  // minZoom negativo permite ver imágenes grandes (4K/8K) completas en móvil y PC
-  minZoom: -4,
-  maxZoom: 2,
-  focusZoom: -1,
-  imageUrl: MAP_IMAGE_URL,
+  minZoom: 0,
+  maxZoom: MAP_MAX_NATIVE_ZOOM + 2,
+  focusZoom: Math.max(2, MAP_MAX_NATIVE_ZOOM - 1),
+  tilesUrl: MAP_TILES_URL,
 }
 
 export const CATEGORIES = [
